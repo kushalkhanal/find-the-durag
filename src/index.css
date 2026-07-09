@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* ============================================================
+   FIND THE DURAG — design tokens
+   Art direction: bright, cute casual hidden-object look
+   (storybook scenes, white rounded cards, chunky display type)
+   with a light retro-arcade flavor (subtle CRT on the stage).
+   Tweak the palette + fonts here to restyle the whole game.
+   ============================================================ */
+@theme {
+  /* Warm, playful palette (light theme) */
+  --color-ink: #3b2136; /* deep plum — primary text */
+  --color-ink-soft: #7a5c6e; /* secondary text */
+  --color-paper: #fffaf0; /* white-ish cards / chips */
+  --color-paper-2: #ffe9d0; /* warm card alt / borders */
+  --color-sunset: #ff8a3d; /* primary action orange */
+  --color-sunset-deep: #e06a1f;
+  --color-pink: #ff5d8f; /* accents, combo, miss */
+  --color-teal: #16b8a0; /* timer, info */
+  --color-leaf: #4cba57; /* win green (banner CTA, like refs) */
+  --color-leaf-deep: #379b42;
+  --color-gold: #ffc93c; /* highlights, hover rings */
+  --color-durag: #8b5cf6; /* the durag's signature purple */
+
+  /* Chunky rounded display type + friendly body type */
+  --font-display: "Lilita One", "Arial Black", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.4s ease-in-out;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-4deg);
+    }
+    75% {
+      transform: rotate(4deg);
+    }
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* Warm sunny backdrop behind everything */
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #fff3d6 0%, transparent 60%),
+    linear-gradient(180deg, #ffe9c4 0%, #ffd9a8 55%, #ffc990 100%);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* Chunky display text helper (headings, HUD numbers, banners) */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   CRT "cabinet" overlay — kept from the arcade direction but
+   dialed WAY down so the bright illustrated scenes read clearly.
+   Applied over the game stage only. Pure CSS, no pointer events.
+   ============================================================ */
+.crt-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.05) 0px,
+    rgba(0, 0, 0, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+.crt-vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 41;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 68%,
+    rgba(59, 33, 54, 0.18) 100%
+  );
+}
+
+.crt-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 39;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px rgba(139, 92, 246, 0.06);
+}
