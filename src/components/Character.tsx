@@ -18,9 +18,12 @@ import { ASSETS } from '@/config/assets'
 type Props = {
   /** true once the durag has been found this scene */
   hasDurag: boolean
+  /** Hue-rotate (deg) matching the scene's durag color, so the sticker
+      that lands on the badge is the same durag the player just found. */
+  duragHue?: number
 }
 
-export function Character({ hasDurag }: Props) {
+export function Character({ hasDurag, duragHue = 0 }: Props) {
   return (
     <motion.div
       className="pointer-events-none absolute bottom-[3%] left-[2.5%] z-10 w-[18%] max-w-36"
@@ -58,7 +61,8 @@ export function Character({ hasDurag }: Props) {
               src={ASSETS.durag}
               alt=""
               draggable={false}
-              className="absolute -top-[22%] left-1/2 w-[62%] drop-shadow-lg"
+              className="absolute -top-[22%] left-1/2 w-[62%]"
+              style={{ filter: `hue-rotate(${duragHue}deg) drop-shadow(0 4px 6px rgba(59,33,54,0.35))` }}
               initial={{ opacity: 0, x: '-50%', scale: 2 }}
               animate={{ opacity: 1, x: '-50%', scale: 1, rotate: -8 }}
               exit={{ opacity: 0 }}

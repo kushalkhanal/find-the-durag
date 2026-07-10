@@ -39,6 +39,14 @@ export type SceneDef = {
   accent: string
   /** Overlay gradient applied over the background for lighting mood. */
   moodOverlay: string
+  /** Per-scene durag color, so the durag melts into THIS scene's palette.
+      `hue` is a CSS hue-rotate (deg) applied to the base purple durag image;
+      `name` is shown in the FIND tray; `swatch` colors that label. */
+  duragTint: {
+    hue: number
+    name: string
+    swatch: string
+  }
   hotspots: HotspotDef[]
 }
 

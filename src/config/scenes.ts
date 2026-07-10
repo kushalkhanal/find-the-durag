@@ -18,6 +18,12 @@ import type { HotspotDef, SceneDef } from '@/game/types'
    THE DURAG hides at one random hotspot per playthrough and is rendered
    subtly (small + tinted) inside that hotspot's rect — see GameScreen.
 
+   DURAG COLOR PER SCENE: every scene declares a `duragTint` so the durag
+   wears this scene's palette (green in the park, sandy at the beach, ...).
+   `hue` is a CSS hue-rotate in degrees applied to the base purple durag
+   image — no extra image files needed. `name` + `swatch` label the FIND
+   tray so players know which color they're hunting.
+
    GAGS: each miss shows the gag image + caption defined on the hotspot.
    Gag images live in ASSETS.gags; captions are free text — edit away.
    ============================================================================ */
@@ -45,6 +51,8 @@ export const SCENES: SceneDef[] = [
     tagline: 'It was JUST on my head, man.',
     accent: '#7cb342',
     moodOverlay: 'linear-gradient(180deg, rgba(255,214,102,0.08), rgba(60,120,40,0.12))',
+    // Purple -> leafy green, hides among grass, bushes and trees.
+    duragTint: { hue: -140, name: 'Leaf Green', swatch: '#4f9e46' },
     hotspots: [
       hs('park-bench', 'bench', 'Park Bench', 12, 58, 26, 31, 'pigeon', 'A pigeon claims this bench now.'),
       hs('park-fountain', 'fountain', 'Fountain', 69, 43, 30, 36, 'wig', 'A soggy wig. Not yours. Gross.'),
@@ -66,6 +74,8 @@ export const SCENES: SceneDef[] = [
     tagline: 'The tide better not have taken it.',
     accent: '#4cc9f0',
     moodOverlay: 'linear-gradient(180deg, rgba(76,201,240,0.08), rgba(255,180,80,0.1))',
+    // Purple -> sandy gold, blends with sand, shells and the castle.
+    duragTint: { hue: 150, name: 'Sandy Gold', swatch: '#c9973f' },
     hotspots: [
       hs('beach-umbrella', 'umbrella', 'Beach Umbrella', 0, 4, 37, 34, 'seagull', 'A seagull with zero remorse.'),
       hs('beach-cooler', 'cooler', 'Cooler', 2, 64, 18, 22, 'hotdog', 'Just lukewarm hot dogs.'),
@@ -88,6 +98,8 @@ export const SCENES: SceneDef[] = [
     tagline: 'High score: 0 durags found.',
     accent: '#7209b7',
     moodOverlay: 'linear-gradient(180deg, rgba(114,9,183,0.1), rgba(20,5,50,0.12))',
+    // Purple -> neon magenta, lost among the glowing cabinets and signs.
+    duragTint: { hue: 62, name: 'Neon Pink', swatch: '#e85cd0' },
     hotspots: [
       hs('arcade-cab-purple', 'arcadeCabinet', 'Purple Cabinet', 1, 17, 15, 43, 'joystick', 'A joystick. Drifts left. Tragic.'),
       hs('arcade-cab-blue', 'arcadeCabinet', 'Blue Cabinet', 17, 22, 13, 38, 'ghost', 'The ghost was playing this one.'),
@@ -112,6 +124,8 @@ export const SCENES: SceneDef[] = [
     tagline: 'The wilderness keeps no secrets. Except one.',
     accent: '#386641',
     moodOverlay: 'linear-gradient(180deg, rgba(20,60,30,0.1), rgba(10,30,20,0.12))',
+    // Purple -> mossy olive, vanishes into logs, moss and undergrowth.
+    duragTint: { hue: -175, name: 'Mossy Olive', swatch: '#7c8b3a' },
     hotspots: [
       hs('forest-tent', 'tent', 'The Tent', 52, 21, 40, 38, 'raccoon', 'The raccoon unionized the campsite.'),
       hs('forest-campfire', 'log', 'Campfire', 28, 60, 25, 20, 'marshmallow', 'One (1) perfectly toasted marshmallow.'),
@@ -137,6 +151,8 @@ export const SCENES: SceneDef[] = [
     tagline: 'The crowd is waiting. So is the durag.',
     accent: '#ffd166',
     moodOverlay: 'linear-gradient(180deg, rgba(255,209,102,0.08), rgba(80,10,90,0.14))',
+    // Purple -> stage crimson, camouflaged against curtains and road cases.
+    duragTint: { hue: 95, name: 'Crimson', swatch: '#e0485e' },
     hotspots: [
       hs('finale-curtain-l', 'curtain', 'Left Curtain', 0, 0, 8, 48, 'ghost', 'The ghost is running the lights.'),
       hs('finale-curtain-r', 'curtain', 'Right Curtain', 91, 0, 9, 55, 'moths', 'Velvet-fed moths. Fancy.'),

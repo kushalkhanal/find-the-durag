@@ -135,8 +135,11 @@ export function GameScreen({ scene, state, onMiss, onHint, onWin, onNext }: Prop
             />
 
             {/* 2. The camouflaged durag, tucked into its hiding spot.
-                   Camouflage strength scales with the scene index. */}
-            {duragSpot && !won && <HiddenDurag spot={duragSpot} level={state.sceneIndex} />}
+                   Camouflage strength scales with the scene index, and the
+                   color is hue-shifted to match THIS scene's palette. */}
+            {duragSpot && !won && (
+              <HiddenDurag spot={duragSpot} level={state.sceneIndex} hue={scene.duragTint.hue} />
+            )}
 
             {/* 3. Invisible hotspots over the painted objects */}
             {scene.hotspots.map((h) => (
@@ -161,12 +164,13 @@ export function GameScreen({ scene, state, onMiss, onHint, onWin, onNext }: Prop
       <div className="pointer-events-none absolute inset-0" style={{ background: scene.moodOverlay }} />
 
       {/* Character badge — durag arrives after the flight */}
-      <Character hasDurag={won && flyDone} />
+      <Character hasDurag={won && flyDone} duragHue={scene.duragTint.hue} />
 
       {/* The found durag flying from its hiding spot to the badge */}
       {won && !flyDone && duragSpot && (
         <FlyingDurag
           spot={duragSpot}
+          hue={scene.duragTint.hue}
           onDone={() => {
             audio.playSound('sparkle')
             setFlyDone(true)
@@ -177,6 +181,7 @@ export function GameScreen({ scene, state, onMiss, onHint, onWin, onNext }: Prop
       {/* FIND tray: objective + hint + zoom controls */}
       <FindTray
         won={won}
+        tint={scene.duragTint}
         hintUsed={state.hintUsed}
         onHint={handleHint}
         onZoomIn={() => zoomRef.current?.zoomIn(0.6)}
@@ -224,7 +229,7 @@ const DURAG_CAMO = [
 ]
 
 /** The durag, subtly rendered inside its hiding spot — spottable but camouflaged. */
-function HiddenDurag({ spot, level }: { spot: HotspotDef; level: number }) {
+function HiddenDurag({ spot, level, hue }: { spot: HotspotDef; level: number; hue: number }) {
   const { rect } = spot
   const camo = DURAG_CAMO[Math.min(level, DURAG_CAMO.length - 1)]
   const w = rect.w * camo.size
@@ -240,8 +245,9 @@ function HiddenDurag({ spot, level }: { spot: HotspotDef; level: number }) {
         width: `${w}%`,
         transform: `rotate(${spotRotation(spot.id)}deg)`,
         opacity: camo.opacity,
-        // Draining saturation makes the purple take on the colors behind it.
-        filter: `brightness(${camo.brightness}) saturate(${camo.saturate})`,
+        // Hue-shift into the scene's palette first, then drain saturation
+        // so the durag takes on the colors of the art behind it.
+        filter: `hue-rotate(${hue}deg) brightness(${camo.brightness}) saturate(${camo.saturate})`,
       }}
     />
   )
@@ -296,14 +302,27 @@ function AmbientSparkles() {
 }
 
 /** The found durag flies from its hiding spot to the character badge. */
-function FlyingDurag({ spot, onDone }: { spot: HotspotDef; onDone: () => void }) {
+function FlyingDurag({
+  spot,
+  hue,
+  onDone,
+}: {
+  spot: HotspotDef
+  hue: number
+  onDone: () => void
+}) {
   const { rect } = spot
   return (
     <motion.img
       src={ASSETS.durag}
       alt=""
       draggable={false}
-      className="pointer-events-none absolute z-40 w-[14%] drop-shadow-[0_6px_12px_rgba(59,33,54,0.5)]"
+      className="pointer-events-none absolute z-40 w-[14%]"
+      style={{
+        // Shadow lives in the same filter as the tint (inline filter would
+        // otherwise override Tailwind's drop-shadow class).
+        filter: `hue-rotate(${hue}deg) drop-shadow(0 6px 12px rgba(59,33,54,0.5))`,
+      }}
       initial={{
         left: `${rect.x + rect.w / 2 - 7}%`,
         top: `${rect.y + rect.h / 2 - 9}%`,
@@ -326,6 +345,7 @@ function FlyingDurag({ spot, onDone }: { spot: HotspotDef; onDone: () => void })
 /** Right-edge tray: the FIND objective, hint button and zoom controls. */
 function FindTray({
   won,
+  tint,
   hintUsed,
   onHint,
   onZoomIn,
@@ -333,6 +353,7 @@ function FindTray({
   onZoomReset,
 }: {
   won: boolean
+  tint: SceneDef['duragTint']
   hintUsed: boolean
   onHint: () => void
   onZoomIn: () => void
@@ -348,11 +369,14 @@ function FindTray({
       <div className="flex flex-col items-center rounded-2xl border-2 border-white bg-paper px-1.5 py-1.5 shadow-lg">
         <span className="font-display text-[9px] leading-none text-ink-soft">FIND</span>
         <div className="relative mt-1">
+          {/* Thumbnail wears the same per-scene tint as the hidden durag,
+              so players know exactly which color to hunt for. */}
           <motion.img
             src={ASSETS.durag}
-            alt="Find the durag"
+            alt={`Find the ${tint.name} durag`}
             draggable={false}
             className="size-9 sm:size-11"
+            style={{ filter: `hue-rotate(${tint.hue}deg)` }}
             animate={won ? { scale: 1 } : { scale: [1, 1.12, 1] }}
             transition={won ? {} : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
           />
@@ -367,6 +391,13 @@ function FindTray({
             </motion.span>
           )}
         </div>
+        {/* Which color this scene's durag is wearing */}
+        <span
+          className="mt-1 max-w-14 text-center font-display text-[8px] leading-tight"
+          style={{ color: tint.swatch }}
+        >
+          {tint.name}
+        </span>
       </div>
 
       {/* Hint (1 per scene, disables the combo for this scene) */}
