@@ -4,7 +4,9 @@
    Public API (import { audio } from '@/audio/AudioManager'):
 
      audio.playSound('click' | 'miss' | 'win' | 'combo' | ...)
-     audio.playAmbient(sceneId)   // cross-switches the looping scene music
+     audio.playMusic()            // starts the global MUSIC loop (whole game)
+     audio.stopMusic()
+     audio.playAmbient(sceneId)   // optional per-scene loop (see sounds.ts)
      audio.stopAmbient()
      audio.setMuted(true/false)
      audio.isMuted()
@@ -18,7 +20,7 @@
    needs to be touched.
    ============================================================================ */
 
-import { AMBIENT, SOUNDS, type SoundDef, type ToneSpec } from '@/config/sounds'
+import { AMBIENT, MUSIC, SOUNDS, type SoundDef, type ToneSpec } from '@/config/sounds'
 
 class AudioManager {
   private ctx: AudioContext | null = null
@@ -37,10 +39,15 @@ class AudioManager {
     return this.ctx
   }
 
+  private musicEl: HTMLAudioElement | null = null
+  private musicNodes: { osc: OscillatorNode; gain: GainNode } | null = null
+  private musicPlaying = false
+
   setMuted(muted: boolean) {
     this.muted = muted
     if (muted) {
       this.stopAmbient()
+      this.stopMusic()
     }
   }
 
@@ -96,6 +103,52 @@ class AudioManager {
     osc.connect(gain).connect(ctx.destination)
     osc.start(now)
     osc.stop(now + tone.dur + 0.05)
+  }
+
+  /* ---------------------------- Global music ---------------------------- */
+
+  /** Start the single looping background track (config: MUSIC in sounds.ts). */
+  playMusic() {
+    if (this.muted || this.musicPlaying) return
+    this.musicPlaying = true
+
+    if (MUSIC.file) {
+      // Real music file — looping <audio> element.
+      const el = new Audio(MUSIC.file)
+      el.loop = true
+      el.volume = MUSIC.tone.volume ?? 0.5
+      void el.play().catch(() => {})
+      this.musicEl = el
+    } else {
+      // Placeholder: a very quiet endless hum so the slot is audible/testable.
+      const ctx = this.getCtx()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const now = ctx.currentTime
+      const freq = Array.isArray(MUSIC.tone.freq) ? MUSIC.tone.freq[0] : MUSIC.tone.freq
+      osc.type = MUSIC.tone.type
+      osc.frequency.setValueAtTime(freq, now)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 1)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(now)
+      this.musicNodes = { osc, gain }
+    }
+  }
+
+  stopMusic() {
+    if (this.musicNodes) {
+      const { osc, gain } = this.musicNodes
+      const now = this.getCtx().currentTime
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4)
+      osc.stop(now + 0.5)
+      this.musicNodes = null
+    }
+    if (this.musicEl) {
+      this.musicEl.pause()
+      this.musicEl = null
+    }
+    this.musicPlaying = false
   }
 
   /* ------------------------------- Ambient ------------------------------- */

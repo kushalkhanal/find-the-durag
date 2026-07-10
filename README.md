@@ -29,7 +29,7 @@ never need to touch a component to reskin the game:
 | File | What lives there |
 | --- | --- |
 | `src/config/assets.ts` | **Every image**: character (bald + with-durag), the durag, 10 scene backgrounds, hotspot object art, gag/joke images. Current art is AI-generated placeholder art in `public/images/` — overwrite any file (same name) or point the entry at a new path. Small stickers use shared 4x3 sprite sheets via `cell(sheet, col, row)`; replace any single sticker by swapping its entry for a plain path string. |
-| `src/config/sounds.ts` | **Every sound**: one-shot SFX (`click`, `miss`, `win`, `combo`, `transition`, `skip`, `fanfare`) and 10 per-scene ambient loop slots. Set `file: '/audio/foo.mp3'` on any entry to replace its placeholder beep — one line per sound. |
+| `src/config/sounds.ts` | **Every sound**. The two main slots are clearly marked: `SOUNDS.win` (plays when the durag is found — set `file: '/audio/found.mp3'`) and `MUSIC` (one background track looped through the whole game — set `file: '/audio/music.mp3'`). Other SFX (`click`, `miss`, `combo`, `hint`, ...) and optional per-scene ambient slots follow the same one-line file swap. |
 | `src/config/scenes.ts` | The 5 scenes: names, taglines, accent colors, lighting overlays, and each scene's hotspots (percentage-based rects + gag captions). Hotspots are INVISIBLE tap regions aligned over objects painted in the background art — if you swap backgrounds, re-align the rects. Percentages map 1:1 onto the 3:2 stage/art. |
 
 Steps:

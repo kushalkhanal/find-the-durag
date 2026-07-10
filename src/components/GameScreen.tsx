@@ -134,8 +134,9 @@ export function GameScreen({ scene, state, onMiss, onHint, onWin, onNext }: Prop
               className="absolute inset-0 h-full w-full object-cover"
             />
 
-            {/* 2. The camouflaged durag, tucked into its hiding spot */}
-            {duragSpot && !won && <HiddenDurag spot={duragSpot} />}
+            {/* 2. The camouflaged durag, tucked into its hiding spot.
+                   Camouflage strength scales with the scene index. */}
+            {duragSpot && !won && <HiddenDurag spot={duragSpot} level={state.sceneIndex} />}
 
             {/* 3. Invisible hotspots over the painted objects */}
             {scene.hotspots.map((h) => (
@@ -211,10 +212,22 @@ function spotRotation(id: string): number {
   return (Math.abs(h) % 50) - 25 // -25deg .. +25deg
 }
 
+/* Difficulty curve for the hidden durag, per scene index (0 = first scene).
+   Each level shrinks it, fades it, and drains its color so it melts into
+   the background art. Tune these five rows to adjust the difficulty. */
+const DURAG_CAMO = [
+  { size: 0.5, opacity: 0.9, saturate: 0.75, brightness: 0.95 }, // scene 1 — easy to spot
+  { size: 0.42, opacity: 0.82, saturate: 0.6, brightness: 0.92 }, // scene 2
+  { size: 0.36, opacity: 0.74, saturate: 0.45, brightness: 0.9 }, // scene 3
+  { size: 0.31, opacity: 0.66, saturate: 0.32, brightness: 0.88 }, // scene 4
+  { size: 0.26, opacity: 0.58, saturate: 0.2, brightness: 0.86 }, // scene 5 — needle in a haystack
+]
+
 /** The durag, subtly rendered inside its hiding spot — spottable but camouflaged. */
-function HiddenDurag({ spot }: { spot: HotspotDef }) {
+function HiddenDurag({ spot, level }: { spot: HotspotDef; level: number }) {
   const { rect } = spot
-  const w = rect.w * 0.55
+  const camo = DURAG_CAMO[Math.min(level, DURAG_CAMO.length - 1)]
+  const w = rect.w * camo.size
   return (
     <img
       src={ASSETS.durag}
@@ -223,11 +236,12 @@ function HiddenDurag({ spot }: { spot: HotspotDef }) {
       className="pointer-events-none absolute z-10"
       style={{
         left: `${rect.x + rect.w / 2 - w / 2}%`,
-        top: `${rect.y + rect.h * 0.35}%`,
+        top: `${rect.y + rect.h * 0.4}%`,
         width: `${w}%`,
         transform: `rotate(${spotRotation(spot.id)}deg)`,
-        opacity: 0.9,
-        filter: 'brightness(0.85) saturate(0.8)',
+        opacity: camo.opacity,
+        // Draining saturation makes the purple take on the colors behind it.
+        filter: `brightness(${camo.brightness}) saturate(${camo.saturate})`,
       }}
     />
   )

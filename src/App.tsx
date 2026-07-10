@@ -27,21 +27,22 @@ export default function App() {
     return () => clearInterval(id)
   }, [state.phase])
 
-  // Ambient loop follows the current scene; stops outside gameplay.
+  // Background MUSIC: one looping track from game start until the summary.
+  // (Swap the file in src/config/sounds.ts -> MUSIC.)
   useEffect(() => {
-    if (state.phase === 'playing' || state.phase === 'won') {
-      audio.playAmbient(scene.id)
+    if (state.phase === 'title' || state.phase === 'summary') {
+      audio.stopMusic()
     } else {
-      audio.stopAmbient()
+      audio.playMusic()
     }
-  }, [state.phase, scene.id])
+  }, [state.phase])
 
   function toggleMute() {
     const next = !muted
     setMuted(next)
     audio.setMuted(next)
-    if (!next && (state.phase === 'playing' || state.phase === 'won')) {
-      audio.playAmbient(scene.id)
+    if (!next && state.phase !== 'title' && state.phase !== 'summary') {
+      audio.playMusic()
     }
   }
 
