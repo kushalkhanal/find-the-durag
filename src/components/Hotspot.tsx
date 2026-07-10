@@ -1,21 +1,14 @@
 import { motion } from 'framer-motion'
-import { AssetImage } from '@/components/AssetImage'
-import { ASSETS } from '@/config/assets'
 import type { HotspotDef } from '@/game/types'
 
 /* ============================================================================
-   HOTSPOT — one clickable object in a scene.
-   Positioned as a %-based overlay region so it scales with the stage and
-   stays aligned once real background art replaces the placeholders.
-
-   Rendered as a round white "sticker chip" (like the item badges in casual
-   hidden-object games) holding the object illustration. When your final
-   background art has the objects painted in, you can make these chips
-   transparent regions instead — the click logic doesn't change.
+   HOTSPOT — an INVISIBLE tap region aligned over an object painted in the
+   background art (rects defined in src/config/scenes.ts). The player
+   searches the artwork by eye, like a classic hidden-object game.
 
    States:
-   - idle:     floats gently, lifts + gold ring on hover/focus
-   - revealed: already clicked (a miss) — dimmed, grayscale, X mark
+   - idle:     invisible; soft white glow outline on hover/focus (desktop)
+   - revealed: already clicked (a miss) — stamped X + brief shake
    ============================================================================ */
 
 type Props = {
@@ -34,41 +27,45 @@ export function Hotspot({ hotspot, revealed, disabled, onClick }: Props) {
       aria-label={hotspot.label}
       disabled={revealed || disabled}
       onClick={() => onClick(hotspot)}
-      className="group absolute z-20 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/90"
+      className="group absolute z-20 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/90"
       style={{
         left: `${rect.x}%`,
         top: `${rect.y}%`,
         width: `${rect.w}%`,
         height: `${rect.h}%`,
       }}
-      initial={{ opacity: 0, scale: 0.4 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-      whileHover={revealed ? undefined : { scale: 1.1, y: -4, rotate: -3 }}
-      whileTap={revealed ? undefined : { scale: 0.88 }}
+      // Quick shake the moment a miss lands
+      animate={revealed ? { x: [0, -4, 4, -2, 2, 0] } : { x: 0 }}
+      transition={{ duration: 0.35 }}
     >
-      <AssetImage
-        image={ASSETS.hotspotObjects[hotspot.object]}
-        alt={hotspot.label}
-        className={[
-          'h-full w-full rounded-full border-[3px] border-white bg-paper',
-          'shadow-[0_4px_10px_rgba(59,33,54,0.3)] transition-all duration-200',
-          revealed
-            ? 'opacity-40 saturate-0'
-            : 'group-hover:shadow-[0_0_0_4px_var(--color-gold),0_8px_20px_rgba(59,33,54,0.35)]',
-        ].join(' ')}
-      />
+      {/* Hover/focus glow — a desktop nicety, invisible otherwise */}
+      {!revealed && (
+        <span
+          className={[
+            'pointer-events-none absolute inset-0 rounded-2xl',
+            'opacity-0 transition-opacity duration-150 group-hover:opacity-100',
+            'shadow-[inset_0_0_0_3px_rgba(255,255,255,0.85),0_0_18px_rgba(255,255,255,0.55)]',
+          ].join(' ')}
+        />
+      )}
       {/* Hover label chip — hidden on touch devices (no hover) */}
       {!revealed && (
         <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-paper-2 bg-paper px-2.5 py-0.5 font-display text-xs text-ink opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 sm:block">
           {hotspot.label}
         </span>
       )}
-      {/* "Searched" X mark on revealed spots */}
+      {/* "Searched" X stamp on revealed spots */}
       {revealed && (
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-3xl text-pink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
-          ✕
-        </span>
+        <motion.span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          initial={{ scale: 2.2, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+        >
+          <span className="rounded-full border-[3px] border-white bg-pink px-2 py-0.5 font-display text-lg leading-none text-white shadow-lg">
+            ✕
+          </span>
+        </motion.span>
       )}
     </motion.button>
   )

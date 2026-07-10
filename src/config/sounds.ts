@@ -43,6 +43,10 @@ export const SOUNDS: Record<string, SoundDef> = {
   skip: { file: null, tone: { freq: [440, 110], dur: 0.4, type: 'sine', volume: 0.25 } },
   // Final summary fanfare
   fanfare: { file: null, tone: { freq: [392, 1568], dur: 0.8, type: 'triangle', volume: 0.4 } },
+  // Hint used — mystical shimmer
+  hint: { file: null, tone: { freq: [1320, 880], dur: 0.45, type: 'sine', volume: 0.3 } },
+  // Durag lands on the character — tiny sparkle pop
+  sparkle: { file: null, tone: { freq: [1760, 2640], dur: 0.18, type: 'triangle', volume: 0.3 } },
 }
 
 export type SoundKey = keyof typeof SOUNDS

@@ -19,6 +19,8 @@ export type GameState = {
   /** Hotspot ids already clicked (missed) this scene. */
   revealedIds: string[]
   clicksThisScene: number
+  /** Whether the one-per-scene hint was spent (disqualifies the quick-win). */
+  hintUsed: boolean
   /** Epoch ms when the current scene became playable. */
   sceneStartedAt: number
   /** Epoch ms when the run started (scene 1 playable). */
@@ -32,6 +34,7 @@ type Action =
   | { type: 'START_GAME' }
   | { type: 'BEGIN_SCENE'; now: number } // intro card dismissed -> playing
   | { type: 'MISS'; hotspotId: string }
+  | { type: 'USE_HINT' }
   | { type: 'WIN'; now: number }
   | { type: 'ADVANCE'; now: number } // after win banner -> next intro or summary
   | { type: 'SKIP_SCENE'; now: number }
@@ -43,6 +46,7 @@ const initialState: GameState = {
   duragSpotId: null,
   revealedIds: [],
   clicksThisScene: 0,
+  hintUsed: false,
   sceneStartedAt: 0,
   runStartedAt: 0,
   combo: 0,
@@ -65,7 +69,8 @@ function makeResult(state: GameState, now: number, skipped: boolean): SceneResul
     clicks,
     timeMs: now - state.sceneStartedAt,
     skipped,
-    quickWin: !skipped && clicks <= 3,
+    // Hints disqualify the quick-win (and therefore the combo streak).
+    quickWin: !skipped && clicks <= 3 && !state.hintUsed,
   }
 }
 
@@ -81,6 +86,7 @@ function reducer(state: GameState, action: Action): GameState {
         duragSpotId: rollDuragSpot(state.sceneIndex),
         revealedIds: [],
         clicksThisScene: 0,
+        hintUsed: false,
         sceneStartedAt: action.now,
         runStartedAt: state.runStartedAt || action.now,
       }
@@ -93,6 +99,10 @@ function reducer(state: GameState, action: Action): GameState {
         revealedIds: [...state.revealedIds, action.hotspotId],
         clicksThisScene: state.clicksThisScene + 1,
       }
+
+    case 'USE_HINT':
+      if (state.phase !== 'playing' || state.hintUsed) return state
+      return { ...state, hintUsed: true }
 
     case 'WIN': {
       if (state.phase !== 'playing') return state

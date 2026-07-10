@@ -49,7 +49,8 @@ export function Character({ hasDurag }: Props) {
             my durag?!
           </span>
         )}
-        {/* Durag sticker drops onto the badge on a win */}
+        {/* Durag sticker settles onto the badge (the flight from its hiding
+            spot to here is animated by GameScreen's FlyingDurag) */}
         <AnimatePresence>
           {hasDurag && (
             <motion.img
@@ -58,10 +59,10 @@ export function Character({ hasDurag }: Props) {
               alt=""
               draggable={false}
               className="absolute -top-[22%] left-1/2 w-[62%] drop-shadow-lg"
-              initial={{ opacity: 0, y: -110, x: '-50%', scale: 2.2, rotate: -25 }}
-              animate={{ opacity: 1, y: 0, x: '-50%', scale: 1, rotate: -8 }}
+              initial={{ opacity: 0, x: '-50%', scale: 2 }}
+              animate={{ opacity: 1, x: '-50%', scale: 1, rotate: -8 }}
               exit={{ opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 15, delay: 0.1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 16 }}
             />
           )}
         </AnimatePresence>

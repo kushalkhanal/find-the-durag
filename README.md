@@ -1,8 +1,12 @@
 # Find the Durag
 
-A browser-based hidden-object game. A bald cartoon hero has lost his durag —
-click around 10 scenes to find where it's hiding. Misses reveal jokes; the
-find animates the durag onto his head. Random hiding spot every playthrough.
+A browser-based hidden-object game. A bald hero has lost his durag — search
+5 illustrated scenes by eye and tap where it's hiding. The durag is rendered
+small and camouflaged at a random spot each playthrough (real spot-it
+gameplay, not guessing). Tapping other objects reveals jokes; finding the
+durag flies it onto the character with a celebration. Scenes are zoomable
+(pinch on mobile, wheel/drag on desktop) with a 1-per-scene hint that
+disables the combo for that scene.
 
 ## Run it
 
@@ -26,7 +30,7 @@ never need to touch a component to reskin the game:
 | --- | --- |
 | `src/config/assets.ts` | **Every image**: character (bald + with-durag), the durag, 10 scene backgrounds, hotspot object art, gag/joke images. Current art is AI-generated placeholder art in `public/images/` — overwrite any file (same name) or point the entry at a new path. Small stickers use shared 4x3 sprite sheets via `cell(sheet, col, row)`; replace any single sticker by swapping its entry for a plain path string. |
 | `src/config/sounds.ts` | **Every sound**: one-shot SFX (`click`, `miss`, `win`, `combo`, `transition`, `skip`, `fanfare`) and 10 per-scene ambient loop slots. Set `file: '/audio/foo.mp3'` on any entry to replace its placeholder beep — one line per sound. |
-| `src/config/scenes.ts` | The 10 scenes: names, taglines, accent colors, lighting overlays, and each scene's hotspots (percentage-based rects + gag captions). Nudge rect numbers to align hotspots with your real background art. |
+| `src/config/scenes.ts` | The 5 scenes: names, taglines, accent colors, lighting overlays, and each scene's hotspots (percentage-based rects + gag captions). Hotspots are INVISIBLE tap regions aligned over objects painted in the background art — if you swap backgrounds, re-align the rects. Percentages map 1:1 onto the 3:2 stage/art. |
 
 Steps:
 
@@ -34,7 +38,8 @@ Steps:
 2. Point the config entries at them (e.g. `'/images/character-base.png'`).
 3. For hotspots, tweak the `x/y/w/h` percentages in `scenes.ts` so the click
    regions sit over the drawn objects in your backgrounds. Percentages are
-   relative to the 4:3 game stage, so they hold across screen sizes.
+   relative to the 3:2 game stage (same ratio as the art), so they hold
+   across screen sizes and zoom levels.
 
 **Your character photo**: overwrite `public/images/character-base.png` with
 your bald photo and `public/images/character-durag.png` with the edited
@@ -49,8 +54,10 @@ circular mascot badge with a white ring (bottom-left of every scene).
 - `src/game/useGameState.ts` — one reducer for the full game flow, combo
   logic (win in ≤3 clicks extends the streak; slow wins and skips reset it),
   and per-scene results feeding the summary screen.
-- `src/components/GameScreen.tsx` — the 4:3 stage: background, mood overlay,
-  character, hotspot layer, joke/win reveals, CRT scanline overlay.
+- `src/components/GameScreen.tsx` — the 3:2 stage: zoom/pan layer
+  (background art, camouflaged durag, invisible hotspots, hint pulse,
+  sparkles) plus fixed overlays (character badge, FIND tray, joke/win
+  reveals, CRT scanline overlay).
 - `src/components/CrtOverlay.tsx` + `.crt-*` styles in `src/index.css` —
   remove these to drop the arcade-cabinet effect.
 

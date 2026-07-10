@@ -100,6 +100,7 @@ export default function App() {
                 scene={scene}
                 state={state}
                 onMiss={(hotspotId) => dispatch({ type: 'MISS', hotspotId })}
+                onHint={() => dispatch({ type: 'USE_HINT' })}
                 onWin={() => dispatch({ type: 'WIN', now: Date.now() })}
                 onNext={() => {
                   audio.playSound('transition')
